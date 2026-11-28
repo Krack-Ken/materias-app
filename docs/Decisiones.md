@@ -70,7 +70,7 @@ Las decisiones abiertas y los pendientes están al final.
 ### 3.5 El arco guarda la condición de desbloqueo
 - **Qué:** cada arco A → B guarda un `Estado` que indica qué debe cumplir A (`CURSADA` o `APROBADA`) para desbloquear B.
 - **Por qué en el arco:** es información de la relación entre dos materias, no de una sola. Una misma materia puede pedir "cursada" para una correlativa y "aprobada" para otra.
-- **Por qué `Estado` y no un enum aparte (`Condicion`):** habría sido un subconjunto casi idéntico de `Estado`. El costo es que el tipo no impide valores absurdos, así que se validan a mano (ver 5.2).
+- **Por qué `Estado` y no un enum aparte (`Condicion`):** habría sido un subconjunto casi idéntico de `Estado`. El costo es que el tipo no impide valores absurdos, así que se validan a mano (véase 5.2).
 
 ### 3.6 Se mantienen las interfaces `GraphD`, `Vertex` y `Edge`
 - **Qué:** aunque haya una sola implementación, se conservan.
@@ -116,7 +116,7 @@ Todas se aplican en `GrafoD.insertEdge`, antes de crear o insertar nada.
 ## 6. Limitaciones conocidas
 
 - **Los conjuntos internos se devuelven sin proteger.** `vertices()`, `edges()`, `incidentEdges` y `succesorEdges` devuelven los conjuntos reales. Quien los use no debe modificarlos. Se aceptó dado que se asume un uso correcto del mismo, y protegerlos solo agregaría código innecesario. Se podría resolver devolviendo vistas de solo lectura (`Collections.unmodifiableSet`) si el grafo se expone a otros.
-- **`E` ya no existe en el grafo:** cambiar lo que guardan los arcos implica tocar las firmas (ver 3.4).
+- **`E` ya no existe en el grafo:** cambiar lo que guardan los arcos implica tocar las firmas (véase 3.4).
 
 ## 7. Decisiones abiertas y pendientes
 
