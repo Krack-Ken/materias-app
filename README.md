@@ -13,13 +13,14 @@ Cada materia es un vértice y cada correlatividad es un arco: `A → B` signific
 - Java 25
 - Maven
 
-## Compilar
+## Compilar y probar
 
 ```bash
-mvn compile
+mvn compile   # compila el proyecto
+mvn test      # corre los tests
 ```
 
-Todavía no hay nada para ejecutar: `Main` está vacío y no hay tests.
+Todavía no hay nada para ejecutar: `Main` está vacío.
 
 ## Estructura
 
