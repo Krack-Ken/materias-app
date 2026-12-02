@@ -2,22 +2,33 @@ package materiasapp.grafo.impl;
 
 import java.util.Set;
 import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.Iterator;
-import materiasapp.grafo.*; //Dado que uso todas las interfaces, importo el paquete completo
+import java.util.Map;
+import materiasapp.grafo.*; 
 import materiasapp.grafo.excepciones.InvalidEdgeException;
 import materiasapp.grafo.excepciones.InvalidVertexException;
 import materiasapp.materia.Estado;
 import materiasapp.materia.Materia;
 
+
+/**
+ * Implementación de {@link GraphD} con listas de adyacencia sobre {@code LinkedHashSet},
+ * y un índice de código a vértice que garantiza que no haya materias repetidas.
+ * Las decisiones de diseño están en {@code docs/Decisiones.md}.
+ */
 public class GrafoD implements GraphD {
     //Atributos de instancia
-    protected Set<Vertex> vertices;
-    protected Set<Edge> arcos;
+    private Set<Vertex> vertices;
+    private Set<Edge> arcos;
+    private Map<String, Vertex> materias; //Índice código -> vértice
 
     //Constructor
+    /** Crea un grafo vacío. */
     public GrafoD(){
         vertices = new LinkedHashSet<>();
         arcos = new LinkedHashSet<>();
+        materias = new HashMap<>();
     }
 
     //Metodos
@@ -44,7 +55,7 @@ public class GrafoD implements GraphD {
         Arco arco = checkEdge(e);
         Vertex opuesto;
         //Asumiendo por implementación que un arco siempre tiene sus extremos
-        if(vertice.equals(arco.getVerticeO())){
+        if(vertice == arco.getVerticeO()){
             opuesto = arco.getVerticeD();
         }
         else if (vertice == arco.getVerticeD()){
@@ -84,10 +95,18 @@ public class GrafoD implements GraphD {
     }
 
     public Materia replace(Vertex v, Materia x){
+        if(x == null){
+            throw new IllegalArgumentException("La materia pasada es nula");
+        }
         Vertice vertice = checkVertex(v);
         Materia aux = vertice.element();
-        //SetElement ya verifica x != null
+        Vertex verticeX = materias.get(x.getCodigo());
+        if(verticeX != null && verticeX != vertice){
+            throw new IllegalArgumentException("La materia " + x.getNombre() + " pertenece a otro vértice");
+        }
         vertice.setElement(x);
+        materias.remove(aux.getCodigo());
+        materias.put(x.getCodigo(), vertice);
         return aux;
     }
 
@@ -100,9 +119,14 @@ public class GrafoD implements GraphD {
     }
 
     public Vertex insertVertex(Materia x){
-        //No hace falta verificar Materia == null porque el constructor de Vertice lo hace
+        //El constructor de Vertice se encarga de verificar x != null
         Vertice vertice = new Vertice(x);
+        //Si hay una materia con el mismo codigo, es porque la materia ya está en el grafo
+        if(materias.containsKey(x.getCodigo())){
+            throw new IllegalArgumentException("La materia " + x.getNombre() + " con código " + x.getCodigo() + " ya existe en el grafo");
+        }
         vertices.add(vertice);
+        materias.put(x.getCodigo(), vertice);
         return vertice;
     }
     public Edge insertEdge(Vertex v, Vertex w, Estado e){
@@ -167,6 +191,7 @@ public class GrafoD implements GraphD {
         }
         
         //Elimino el vertice de la lista general
+        materias.remove(elem.getCodigo());
         vertices.remove(vertice);
 
         return elem;

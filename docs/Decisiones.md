@@ -25,6 +25,11 @@ Las decisiones abiertas y los pendientes están al final.
 - **Por qué:** cada paquete responde a una pregunta distinta (qué es una materia, qué puede hacer un grafo, cómo está hecho). La implementación queda separada del contrato.
 - **Historial:** las excepciones estaban junto a las interfaces, por ser parte de su contrato. Se movieron a un paquete propio para agrupar por tipo de clase y dejar en `grafo` solo las interfaces.
 
+### 1.4 Tests automáticos con JUnit
+- **Qué:** los tests usan JUnit 6 y viven en `src/test/java`, con la misma estructura de paquetes que el código (`MateriaTest` y `GrafoDTest`). Se corren con `mvn test`. Hay un test por comportamiento, y cada uno lleva un nombre que dice qué regla comprueba.
+- **Qué cubren:** la normalización y las validaciones de `Materia` (incluidos los rangos de año y cuatrimestre), las reglas de `insertEdge` (duplicados, lazos y ciclos rechazados, arco redundante aceptado), el índice código → vértice, y `removeVertex` y `replace`. Los *getters* y los *setters* que solo asignan no tienen test propio.
+- **Por qué:** las reglas del grafo se validan al insertar, y el riesgo está en romperlas sin darse cuenta al seguir cambiando el código. Un test por regla señala cuál se rompió.
+- **Descartado:** probar a mano. No avisa cuando un cambio rompe algo que antes andaba.
 ---
 
 ## 2. Modelo del dominio
@@ -35,7 +40,7 @@ Las decisiones abiertas y los pendientes están al final.
   - *Por qué no final:* para poder corregirlo si se cargó mal.
   - *Normalización:* al asignarlo se quitan todos los espacios y se pasa a mayúsculas (`Locale.ROOT`), para reducir errores de carga y permitir un buscador que no dependa de cómo escribe el usuario.
 - **Nombre normalizado a minúsculas (con `trim`).** A propósito: facilita buscar y comparar. 
-- **`anio` y `cuatrimestre` como `Integer` (pueden ser nulos).** Por genericidad: algunas carreras o universidades pueden tener materias sin ese dato, como por ejemplo, las optativas
+- **`anio` y `cuatrimestre` como `Integer` (pueden ser nulos), con rango validado.** Por genericidad: ciertas carreras o universidades pueden tener materias sin ese dato. Cuando tienen valor, `anio` debe estar entre 1 y 10 y `cuatrimestre` entre 1 y N. Los topes son generosos a propósito, para cubrir planes de distinta duración o con otros períodos sin atar el modelo a una carrera. Se validan en los *setters*, y el constructor los usa (véase 5.1). Las optativas sí tienen cuatrimestre (el último año y cuatrimestre), así que identificarlas requerirá otro mecanismo.
 - **Los prerrequisitos NO son un atributo de `Materia`.** Viven solo en las aristas del grafo, para tener una única fuente de verdad (véase 3.2).
 
 ### 2.2 `Estado`
@@ -98,6 +103,13 @@ Todas se aplican en `GrafoD.insertEdge`, antes de crear o insertar nada.
 - **Cómo:** antes de insertar `origen → destino`, se pregunta si ya existe un camino de `destino` a `origen` (`hayCamino`, recorrido en profundidad con un conjunto de visitados). Si existe, el arco nuevo cerraría un ciclo. El lazo es el caso más chico (un vértice se alcanza a sí mismo), así que la misma comprobación lo cubre.
 - **Por qué en el grafo y no en una capa superior:** garantiza que ningún arco inválido entre, sin importar quién llame.
 
+### 4.3 Una materia por código
+- **Qué:** no puede haber dos materias con el mismo código en el grafo. `insertVertex` y `replace` rechazan una materia cuyo código ya pertenece a otro vértice. El código se normaliza al asignarse (sin espacios y en mayúsculas), así que `"mat 1"` y `"MAT1"` cuentan como el mismo.
+- **Cómo:** `GrafoD` mantiene un `HashMap` de código a vértice, sincronizado en `insertVertex`, `removeVertex` y `replace`.
+- **Por qué un `Map`:** el conjunto de vértices solo responde "¿está este vértice?"; para saber si existe un código o encontrar el vértice de un código hay que recorrerlo (O(n)). El `Map` lo resuelve en O(1), y se va a necesitar al importar arcos desde el JSON y al buscar por código.
+- **Descartado:** basar `equals` y `hashCode` de `Vertice` en el código. El código se puede corregir, y un hash que cambia hace que el conjunto deje de encontrar el objeto (véase 3.3).
+- **`replace` conserva los arcos:** está pensado para corregir una materia mal cargada, no para sustituirla por otra distinta, que heredaría las correlatividades de la anterior.
+
 ---
 
 ## 5. Validaciones y errores
@@ -120,10 +132,11 @@ Todas se aplican en `GrafoD.insertEdge`, antes de crear o insertar nada.
 
 ## 7. Decisiones abiertas y pendientes
 
-- **Tests automáticos:** todavía no hay. Hoy se prueba a mano (crear materias, insertar y eliminar arcos, provocar errores). Agregar JUnit al `pom.xml` y cubrir los casos base.
-- **Índice código → vértice:** un `Map` de código a vértice, con rechazo de códigos duplicados. Afecta a `insertVertex`, `removeVertex` y `replace(Vertex, Materia)`, porque el código es mutable. Si se indexa por código, cambiarlo debe pasar por un método del grafo.
+- **Tests automáticos:** Ampliar a los métodos faltantes del GrafoD.
+- **Persistencia y sincronización:** 
+1) guardar el grafo en un JSON local, 
+2) sincronizarlo opcionalmente con el Drive del usuario, 
+3) app Android (posiblemente otro repositorio) que comparta el mismo JSON. El formato del JSON es el contrato entre las apps y lleva un campo de versión. La sincronización es opcional, con guardado automático por defecto y subir/bajar manual; al combinar cambios, se conserva la modificación más reciente de cada materia.
 - **Prerrequisito inexistente:** al insertar una materia cuyo prerrequisito todavía no existe, lanzar un error y preguntar si añadir primero ese prerrequisito o abortar. Esto va en una capa superior al grafo.
-- **Validar rangos de `anio` y `cuatrimestre`** cuando no son nulos.
-- **Persistencia:** guardar los estados fuera de la memoria. Se evaluó SQLite, sin confirmar.
 - **Lógica por encima del grafo:** cálculo de estados habilitada/bloqueada, buscador por nombre o código (normalizando acentos y mayúsculas), y API para el frontend.
-- **Frontend:** portar las reglas del prototipo HTML (colores por estado, niveles de distancia, filtros, reducción transitiva) y permitir cambiar el estado desde el grafo.
+- **Frontend:** colores por estado, niveles de distancia, filtros, reducción transitiva, y permitir cambiar el estado desde el grafo.
