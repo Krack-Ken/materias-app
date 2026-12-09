@@ -1,16 +1,15 @@
-package materiasapp.grafo.impl;
+package modelo.graph;
 
 import java.util.Set;
 import java.util.LinkedHashSet;
-import materiasapp.grafo.Vertex;
-import materiasapp.materia.Materia;
-import materiasapp.grafo.Edge;
+
+import modelo.materia.Materia;
 
 /**
- * Implementación interna de {@link Vertex}. Guarda una {@link Materia} y los arcos que
- * salen de ella y que llegan a ella. Solo debe modificarlo {@link GrafoD}.
+ * Vértice del grafo. Guarda una {@link Materia} y los arcos que salen de ella y que llegan a ella.
+ * Solo {@link Graph} puede crearlo y modificarlo.
  */
-public class Vertice implements Vertex {
+public class Vertex{
     //Atributos de instancia
     private Materia elemento;
     private Set<Edge> arcosI;
@@ -22,7 +21,7 @@ public class Vertice implements Vertex {
      * @param elemento Materia del vértice.
      * @throws IllegalArgumentException si la materia es nula.
      */
-    public Vertice(Materia elemento){
+    Vertex(Materia elemento){
         this.setElement(elemento);
         this.arcosI = new LinkedHashSet<>();
         this.arcosS = new LinkedHashSet<>();
@@ -42,7 +41,7 @@ public class Vertice implements Vertex {
      * @param elemento Nueva materia.
      * @throws IllegalArgumentException si la materia es nula.
      */
-    public void setElement(Materia elemento){
+    void setElement(Materia elemento){
         if(elemento == null){
             throw new IllegalArgumentException("La materia no puede ser nula");
         }
@@ -53,7 +52,7 @@ public class Vertice implements Vertex {
      * Devuelve el conjunto interno de arcos que llegan al vértice (no una copia).
      * @return Los arcos incidentes.
      */
-    public Set<Edge> getArcosI(){
+    Set<Edge> getArcosI(){
         return arcosI;
     }
 
@@ -61,7 +60,7 @@ public class Vertice implements Vertex {
      * Devuelve el conjunto interno de arcos que salen del vértice (no una copia).
      * @return Los arcos sucesores.
      */
-    public Set<Edge> getArcosS(){
+    Set<Edge> getArcosS(){
         return arcosS;
     }
     

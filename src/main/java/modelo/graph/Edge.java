@@ -1,14 +1,13 @@
-package materiasapp.grafo.impl;
+package modelo.graph;
 
-import materiasapp.grafo.Edge;
-import materiasapp.grafo.Vertex;
-import materiasapp.materia.Estado;
+import modelo.materia.Estado;
 
 /**
- * Implementación interna de {@link Edge}. Un arco A → B representa que cursar o aprobar A
- * desbloquea B: guarda el {@link Estado} que debe cumplir A, y solo admite CURSADA o APROBADA.
+ * Arco dirigido del grafo. Un arco A → B representa que cursar o aprobar A desbloquea B:
+ * guarda el {@link Estado} que debe cumplir A, y solo admite CURSADA o APROBADA.
+ * Solo {@link Graph} puede crearlo y modificarlo.
  */
-public class Arco implements Edge {
+public class Edge {
     //Atributos de instancia
     private Estado elemento; //Condición que la materia de verticeO debe cumplir para desbloquear la materia de verticeD
     private Vertex verticeO; //Materia A
@@ -22,7 +21,7 @@ public class Arco implements Edge {
      * @param verticeD Vértice de destino.
      * @throws IllegalArgumentException si el estado es nulo o no es CURSADA/APROBADA, o si algún vértice es nulo.
      */
-    public Arco(Estado elemento, Vertex verticeO, Vertex verticeD){
+    Edge(Estado elemento, Vertex verticeO, Vertex verticeD){
         //Uso setters para validar los parámetros sin reescribir código
         this.setElement(elemento);
         this.setVerticeO(verticeO);
@@ -43,7 +42,7 @@ public class Arco implements Edge {
      * @param elemento Nuevo estado: CURSADA o APROBADA.
      * @throws IllegalArgumentException si el estado es nulo o no es CURSADA/APROBADA.
      */
-    public void setElement(Estado elemento){
+    void setElement(Estado elemento){
         if(elemento == null){
             throw new IllegalArgumentException("El estado no puede ser nulo");
         }    
@@ -68,7 +67,7 @@ public class Arco implements Edge {
      * @param verticeO Nuevo vértice de origen.
      * @throws IllegalArgumentException si el vértice es nulo.
      */
-    public void setVerticeO(Vertex verticeO){
+    void setVerticeO(Vertex verticeO){
         if(verticeO == null){
             throw new IllegalArgumentException("El vértice no puede ser nulo");
         }
@@ -88,11 +87,10 @@ public class Arco implements Edge {
      * @param verticeD Nuevo vértice de destino.
      * @throws IllegalArgumentException si el vértice es nulo.
      */
-    public void setVerticeD(Vertex verticeD){
+    void setVerticeD(Vertex verticeD){
         if(verticeD == null){
             throw new IllegalArgumentException("El vértice no puede ser nulo");
         }
         this.verticeD = verticeD;
     }
-    
 }

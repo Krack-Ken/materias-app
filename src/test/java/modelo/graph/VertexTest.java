@@ -1,13 +1,12 @@
-package materiasapp.grafo;
+package modelo.graph;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import materiasapp.materia.Estado;
-import materiasapp.materia.Materia;
-import materiasapp.grafo.impl.Vertice;
+import modelo.materia.Estado;
+import modelo.materia.Materia;
 
-public class VerticeTest {
+public class VertexTest {
 
     private static Materia materia(String codigo) {
         return new Materia(codigo, "materia " + codigo, Estado.BLOQUEADA, 1, 1);
@@ -17,7 +16,7 @@ public class VerticeTest {
     void constructorGuardaLaMateriaYArrancaSinArcos() {
         Materia m = materia("MAT1");
 
-        Vertice v = new Vertice(m);
+        Vertex v = new Vertex(m);
 
         assertSame(m, v.element());
         assertNotNull(v.getArcosI());
@@ -28,12 +27,12 @@ public class VerticeTest {
 
     @Test
     void constructorConMateriaNulaLanzaExcepcion() {
-        assertThrows(IllegalArgumentException.class, () -> new Vertice(null));
+        assertThrows(IllegalArgumentException.class, () -> new Vertex(null));
     }
 
     @Test
     void setElementReemplazaLaMateria() {
-        Vertice v = new Vertice(materia("MAT1"));
+        Vertex v = new Vertex(materia("MAT1"));
         Materia nueva = materia("MAT2");
 
         v.setElement(nueva);
@@ -44,7 +43,7 @@ public class VerticeTest {
     @Test
     void setElementNuloLanzaExcepcionYConservaLaMateria() {
         Materia original = materia("MAT1");
-        Vertice v = new Vertice(original);
+        Vertex v = new Vertex(original);
 
         assertThrows(IllegalArgumentException.class, () -> v.setElement(null));
 
@@ -53,7 +52,7 @@ public class VerticeTest {
 
     @Test
     void losConjuntosDeArcosEntrantesYSalientesSonDistintos() {
-        Vertice v = new Vertice(materia("MAT1"));
+        Vertex v = new Vertex(materia("MAT1"));
 
         assertNotSame(v.getArcosI(), v.getArcosS());
     }

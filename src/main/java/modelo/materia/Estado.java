@@ -1,4 +1,4 @@
-package materiasapp.materia;
+package modelo.materia;
 
 public enum Estado {
     BLOQUEADA,

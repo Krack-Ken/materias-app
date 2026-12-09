@@ -1,4 +1,4 @@
-package materiasapp.grafo.excepciones;
+package modelo.graph.exceptions;
 
 public class InvalidEdgeException extends RuntimeException {
     public InvalidEdgeException(String mensaje) {
