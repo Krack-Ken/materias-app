@@ -13,27 +13,34 @@ El usuario marca las materias que aprobó, cursó o está cursando, y el program
 ## Requisitos
 
 - Java 25
-- Maven
 
 ## Compilar y probar
 
-```bash
-mvn compile   # compila el proyecto
-mvn test      # corre los tests
 ```
+./gradlew compileJava   # compila el proyecto
+./gradlew test          # corre los tests
+```
+
+En Windows se usa `gradlew.bat` en lugar de `./gradlew`.
 
 Todavía no hay nada para ejecutar: `Main` está vacío.
 
 ## Estructura
 
 ```
-src/main/java/
-├── modelo/
-│   ├── materia/        Materia y Estado
-│   └── graph/          Graph, Vertex y Edge
-│       └── exceptions/ Excepciones del grafo
-└── aplicacion/         PlanDeEstudio: todo lo que el usuario puede hacer con su plan
-src/test/java/          Tests con JUnit, con la misma estructura de paquetes
+.
+├── build.gradle.kts        Configuración del build
+├── settings.gradle.kts     Nombre del proyecto
+├── gradlew, gradlew.bat    Wrapper de Gradle (Linux/macOS y Windows)
+├── gradle/wrapper/         Archivos del wrapper: fijan la versión de Gradle
+├── docs/                   Decisiones de diseño (Decisiones.md)
+├── src/main/java/
+│   ├── modelo/
+│   │   ├── materia/        Materia y Estado
+│   │   └── graph/          Graph, Vertex y Edge
+│   │       └── exceptions/ Excepciones del grafo
+│   └── aplicacion/         PlanDeEstudio: todo lo que el usuario puede hacer con su plan
+└── src/test/java/          Tests con JUnit, con la misma estructura de paquetes
 ```
 
 ## Decisiones de diseño

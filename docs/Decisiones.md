@@ -8,12 +8,14 @@ Las limitaciones conocidas y los pendientes están al final.
 
 ## 1. Proyecto y estructura
 
-### 1.1 Estructura Maven estándar
-- **Qué:** `src/main/java` para el código, `src/test/java` para los tests y `pom.xml` en la raíz.
-- **Por qué:** es la convención que esperan Maven, los IDE y cualquiera que clone el repo; no hace falta configurar nada extra.
+### 1.1 Estructura estándar de Gradle
+
+- **Qué:** `src/main/java` para el código, `src/test/java` para los tests, y `build.gradle.kts` y `settings.gradle.kts` en la raíz.
+- **Por qué:** es la convención que Gradle espera por defecto (la misma que usa Maven), así que no hace falta configurar dónde está cada cosa. Los IDE y cualquiera que clone el repo la reconocen.
 
 ### 1.2 Java 25 y UTF-8
-- **Qué:** `maven.compiler.release` en 25 y codificación UTF-8 en el `pom.xml`.
+
+- **Qué:** `options.release` en 25 y `options.encoding` en UTF-8, configurados sobre las tareas de compilación en el `build.gradle.kts`.
 - **Por qué:** se usan características modernas del lenguaje (por ejemplo `switch` con flecha). UTF-8 evita problemas con tildes y eñes en comentarios y mensajes.
 
 ### 1.3 Paquetes por responsabilidad
@@ -32,7 +34,21 @@ Las limitaciones conocidas y los pendientes están al final.
 - **Por qué:** las reglas del grafo y del plan se validan al insertar o modificar, y el riesgo está en romperlas sin darse cuenta al seguir cambiando el código. Un test por regla señala cuál se rompió.
 - **Descartado:** probar a mano. No avisa cuando un cambio rompe algo que antes andaba.
 
----
+### 1.5 Gradle como herramienta de build
+
+- **Qué:** el proyecto se construye con Gradle, con los scripts en Kotlin DSL (`build.gradle.kts` y `settings.gradle.kts`). El *wrapper* (`gradlew`, `gradlew.bat` y `gradle/wrapper/`) está commiteado y fija la versión 9.9.3. JUnit se declara con su BOM (`junit-bom`, versión 6.0.3).
+- **Por qué:** se prevé incorporar código en Kotlin, y Gradle es la herramienta de build estándar de ese ecosistema: su documentación, sus plugins y las herramientas que lo rodean (incluido Android) lo asumen. Migrar ahora, con el build todavía mínimo (sin plugins ni configuración propia), cuesta menos que hacerlo más adelante.
+- **Por qué el wrapper:** quien clone el repo compila con la misma versión de Gradle sin instalarla. Lo único que necesita es el JDK 25.
+- **Descartado:** quedarse con Maven y sumar Kotlin con su plugin oficial. Es viable, pero deja al proyecto fuera de la herramienta que usa el resto del ecosistema Kotlin, y si el proyecto creciera hacia Android habría que migrar igual, con un build más grande.
+- **Costos:**
+  * El primer build descarga Gradle y las dependencias. Después quedan en caché.
+  * Java 25 exige Gradle 9.1 o superior, así que la versión del wrapper no puede bajar de ahí.
+  * Usar `.kts` no vuelve Kotlin al código: el proyecto sigue siendo Java.
+- **No tocar sin entender:**
+  * `useJUnitPlatform()`: sin esa línea Gradle no detecta los tests de JUnit Jupiter, no corre ninguno y el build termina en verde igual.
+  * `junit-platform-launcher` como `testRuntimeOnly`: Gradle 9 pide declararlo explícitamente, mientras que Maven lo resolvía solo.
+  * `mavenCentral()`: Gradle no asume ningún repositorio, hay que indicarle de dónde bajar las dependencias.
+- **Validación:** tras la migración, `./gradlew test` corrió los mismos 154 tests que `mvn test`, todos en verde.
 
 ## 2. Modelo del dominio
 
